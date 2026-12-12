@@ -70,3 +70,8 @@ docker compose up -d --wait
 
 Keep a pull request to one change. CI runs all three languages on every pull
 request, including those from forks, and needs no secrets.
+
+Agent attribution is not accepted: a commit or pull request description that
+credits a coding agent, through a co-author trailer, an agent's bot account as
+author or committer, or a "Generated with" footer, fails the
+`agent-attribution` check.

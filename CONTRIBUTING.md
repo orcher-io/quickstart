@@ -6,13 +6,13 @@ issue first so the approach can be agreed before you write it.
 ## What this repository is
 
 The first thing a new user runs. The same two examples, an order workflow and
-an AI agent that waits for approval, are written in Python, TypeScript and
-Rust, and the README walks through them.
+an AI agent that waits for approval, are written in Python, TypeScript,
+Rust and Go, and the README walks through them.
 
 So a change has to keep three things true:
 
-- **The three languages do the same thing.** A change to an example is made in
-  all three, and the README's snippets match the code.
+- **The four languages do the same thing.** A change to an example is made in
+  all four, and the README's snippets match the code.
 - **The examples stay small.** They show a workflow surviving a crash. Other
   features belong in each SDK's own documentation.
 - **The README's commands work as written.** CI runs them.
@@ -20,7 +20,8 @@ So a change has to keep three things true:
 ## Check a change
 
 You need Docker with Compose v2, and the toolchain for the language you are
-changing: Python 3.11 or later, Node.js 22 or later, or stable Rust.
+changing: Python 3.11 or later, Node.js 22 or later, stable Rust, or Go 1.27 or
+later.
 
 Start the engine, then install or build the example:
 
@@ -36,6 +37,9 @@ export PYTHON=$PWD/python/.venv/bin/python
 
 # Rust
 (cd rust && cargo build --bins)
+
+# Go
+(cd go && mkdir -p bin && go build -o bin/ ./...)
 ```
 
 Then run the three checks CI runs, naming the language:

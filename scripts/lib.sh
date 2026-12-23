@@ -37,8 +37,18 @@ case "$LANG_NAME" in
     AGENT_STARTER=(target/debug/agent-start)
     AGENT_APPROVER=(target/debug/agent-approve)
     ;;
+  go)
+    # The binaries themselves, not `go run`: killing go would leave the worker
+    # it started running.
+    DIR="$ROOT/go"
+    WORKER=(bin/worker)
+    STARTER=(bin/start)
+    AGENT_WORKER=(bin/agent-worker)
+    AGENT_STARTER=(bin/agent-start)
+    AGENT_APPROVER=(bin/agent-approve)
+    ;;
   *)
-    echo "usage: $0 python|typescript|rust" >&2
+    echo "usage: $0 python|typescript|rust|go" >&2
     exit 2
     ;;
 esac

@@ -71,6 +71,15 @@ docker compose up -d --wait
 Keep a pull request to one change. CI runs all three languages on every pull
 request, including those from forks, and needs no secrets.
 
+Pull requests are squash-merged, so the title becomes the commit message on
+`main`. Write it as a [Conventional
+Commit](https://www.conventionalcommits.org), `type: description` or
+`type(scope): description`, with one of `feat`, `fix`, `perf`, `docs`,
+`refactor`, `test`, `build`, `ci`, `style`, `chore` or `revert`, and `!` before
+the colon for a breaking change. For example, `docs: correct the Python install
+command`. The `pr-title` check fails any other title; edit the title and it
+runs again.
+
 Agent attribution is not accepted: a commit or pull request description that
 credits a coding agent, through a co-author trailer, an agent's bot account as
 author or committer, or a "Generated with" footer, fails the

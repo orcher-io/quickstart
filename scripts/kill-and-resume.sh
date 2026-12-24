@@ -3,7 +3,7 @@
 # one, and check that the workflow finishes where it left off, without
 # charging the order a second time.
 #
-#   scripts/kill-and-resume.sh python|typescript|rust
+#   scripts/kill-and-resume.sh python|typescript|rust|go
 #
 # Expects the engine to be up (docker compose up -d --wait) and the example's
 # dependencies installed (see its README section).

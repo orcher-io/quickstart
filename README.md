@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><sub>Your first crash-proof workflow in five minutes, in Python, TypeScript or Rust.</sub></p>
+<p align="center"><sub>Your first crash-proof workflow in five minutes, in Python, TypeScript, Rust or Go.</sub></p>
 
 <br />
 
@@ -44,6 +44,7 @@ approve its work, and survives a crash without calling the model again.
 | [`python/`](python) | The workflows in Python, their workers and starters |
 | [`typescript/`](typescript) | The same in TypeScript |
 | [`rust/`](rust) | The same in Rust |
+| [`go/`](go) | The same in Go |
 | [`scripts/`](scripts) | The steps below as scripts, run by CI every week |
 
 <br />
@@ -51,7 +52,7 @@ approve its work, and survives a crash without calling the model again.
 ### <img height="16" src="https://octicons-col.vercel.app/checklist/38BDF0"> Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) with Compose v2
-- For the language you pick: Python 3.11 or later, Node.js 22 or later, or stable Rust
+- For the language you pick: Python 3.11 or later, Node.js 22 or later, stable Rust, or Go 1.27 or later
 
 <br />
 
@@ -207,6 +208,52 @@ async fn order(ctx: WorkflowContext, order_id: String) -> Result<String> {
 
 </details>
 
+<details>
+<summary><b>Go</b></summary>
+
+<br />
+
+```bash
+cd go
+go run ./worker
+```
+
+The workflow and its tasks, from [`order/order.go`](go/order/order.go):
+
+```go
+// Tasks are where side effects go: call the payment API here.
+var Charge = orcher.Task("charge",
+	func(ctx orcher.TaskContext, orderID string) (string, error) {
+		fmt.Println("charged", orderID)
+		return "charged " + orderID, nil
+	})
+
+var Ship = orcher.Task("ship",
+	func(ctx orcher.TaskContext, orderID string) (string, error) {
+		fmt.Println("shipped", orderID)
+		return "shipped " + orderID, nil
+	})
+
+var Order = orcher.Workflow("order",
+	func(ctx *orcher.WorkflowContext, orderID string) (string, error) {
+		charged, err := ctx.ExecuteTask(Charge, orderID).Get()
+		if err != nil {
+			return "", err
+		}
+		// A durable timer: the engine keeps it, so a worker restart doesn't reset it.
+		if err := ctx.Sleep(10 * time.Second); err != nil {
+			return "", err
+		}
+		shipped, err := ctx.ExecuteTask(Ship, orderID).Get()
+		if err != nil {
+			return "", err
+		}
+		return charged + ", then " + shipped, nil
+	})
+```
+
+</details>
+
 <br />
 
 ### <img height="16" src="https://octicons-col.vercel.app/play/38BDF0"> 3. Start a workflow
@@ -217,6 +264,7 @@ In a second terminal, in the same directory, start an order and wait for it:
 python start.py                # Python
 npm run start-workflow         # TypeScript
 cargo run --bin start          # Rust
+go run ./start                 # Go
 ```
 
 The worker prints `charged order-…`, then `shipped order-…` ten seconds later,
@@ -245,11 +293,12 @@ result: charged order-3f9c1a7e, then shipped order-3f9c1a7e
 the second worker:
 
 ```bash
-scripts/kill-and-resume.sh python    # or typescript, or rust
+scripts/kill-and-resume.sh python    # or typescript, rust, or go
 ```
 
 It runs the examples from their directories, so install them first, as in
-step 2 (for Rust, `cargo build --bins`; for Python, set `PYTHON` to your
+step 2 (for Rust, `cargo build --bins`; for Go,
+`mkdir -p bin && go build -o bin/ ./...`; for Python, set `PYTHON` to your
 virtualenv's interpreter if it isn't active).
 
 <br />
@@ -281,6 +330,7 @@ draft_reply (model) ──▶ wait for "approve", up to 24h ──▶ send_reply
 | Python | [`agent_worker.py`](python/agent_worker.py) | [`agent_start.py`](python/agent_start.py) | [`agent_approve.py`](python/agent_approve.py) |
 | TypeScript | [`agent-worker.ts`](typescript/src/agent-worker.ts) | [`agent-start.ts`](typescript/src/agent-start.ts) | [`agent-approve.ts`](typescript/src/agent-approve.ts) |
 | Rust | [`agent-worker.rs`](rust/src/bin/agent-worker.rs) | [`agent-start.rs`](rust/src/bin/agent-start.rs) | [`agent-approve.rs`](rust/src/bin/agent-approve.rs) |
+| Go | [`agent-worker`](go/agent-worker/main.go), [`agent.go`](go/agent/agent.go) | [`agent-start`](go/agent-start/main.go) | [`agent-approve`](go/agent-approve/main.go) |
 
 The workflow, from [`agent_worker.py`](python/agent_worker.py):
 
@@ -307,6 +357,7 @@ TypeScript, `npm run build` again if you built before this example existed):
    python agent_worker.py              # Python
    npm run agent-worker                # TypeScript
    cargo run --bin agent-worker        # Rust
+   go run ./agent-worker               # Go
    ```
 
 2. In a second terminal, start an agent:
@@ -315,6 +366,7 @@ TypeScript, `npm run build` again if you built before this example existed):
    python agent_start.py               # Python
    npm run agent-start                 # TypeScript
    cargo run --bin agent-start         # Rust
+   go run ./agent-start                # Go
    ```
 
    The worker prints `model rate-limited: …`, then, after the retry,
@@ -329,6 +381,7 @@ TypeScript, `npm run build` again if you built before this example existed):
    python agent_approve.py ticket-…                # Python
    npm run agent-approve -- ticket-…               # TypeScript
    cargo run --bin agent-approve -- ticket-…       # Rust
+   go run ./agent-approve ticket-…                 # Go
    ```
 
 5. The new worker prints `email sent for ticket-…`, and the starter prints the
@@ -350,7 +403,7 @@ the same with `kill -9`, and fails unless the model was called exactly once,
 by the first worker, and the email sent exactly once, by the second:
 
 ```bash
-scripts/agent-kill-and-resume.sh python    # or typescript, or rust
+scripts/agent-kill-and-resume.sh python    # or typescript, rust, or go
 ```
 
 When you're done, `docker compose down -v` stops the engine and deletes its
@@ -367,6 +420,7 @@ Each SDK's README covers retries, events, child workflows, actors and testing:
 | Python | [orcher-io/sdk-py](https://github.com/orcher-io/sdk-py) | [`orcher-sdk` on PyPI](https://pypi.org/project/orcher-sdk/) |
 | TypeScript | [orcher-io/sdk-ts](https://github.com/orcher-io/sdk-ts) | [`@orcher/sdk` on npm](https://www.npmjs.com/package/@orcher/sdk) |
 | Rust | [orcher-io/sdk-rust](https://github.com/orcher-io/sdk-rust) | [`orcher-sdk` on crates.io](https://crates.io/crates/orcher-sdk) |
+| Go | [orcher-io/sdk-go](https://github.com/orcher-io/sdk-go) | [`sdk-go` on pkg.go.dev](https://pkg.go.dev/github.com/orcher-io/sdk-go) |
 
 <br />
 

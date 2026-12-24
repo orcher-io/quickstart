@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [python, typescript, rust]
+        language: [python, typescript, rust, go]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -83,6 +83,19 @@ jobs:
         if: matrix.language == 'rust'
         working-directory: rust
         run: cargo build --bins
+
+      - name: Set up Go
+        if: matrix.language == 'go'
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Build the Go example
+        if: matrix.language == 'go'
+        working-directory: go
+        run: |
+          go vet ./...
+          mkdir -p bin && go build -o bin/ ./...
 
       - name: Run the example
         run: scripts/run-example.sh ${{ matrix.language }}

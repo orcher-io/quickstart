@@ -4,10 +4,12 @@ __pycache__/
 typescript/node_modules/
 typescript/dist/
 rust/target/
+go/bin/
 
 # Lockfiles are deliberately not committed: the examples take the newest SDK
 # release in their pinned range, so the weekly CI run tests what a new user
 # installs today.
+# Go's go.sum is committed, because Go doesn't build without it.
 typescript/package-lock.json
 rust/Cargo.lock
 

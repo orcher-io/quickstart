@@ -3,7 +3,7 @@
 # start a new one, approve, and check that the agent finishes without calling
 # the model a second time, and sends the email once.
 #
-#   scripts/agent-kill-and-resume.sh python|typescript|rust
+#   scripts/agent-kill-and-resume.sh python|typescript|rust|go
 #
 # Expects the engine to be up (docker compose up -d --wait) and the example's
 # dependencies installed (see its README section).

@@ -38,3 +38,11 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: fix(deps)
+
+  - package-ecosystem: gomod
+    directory: /go
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix(deps)

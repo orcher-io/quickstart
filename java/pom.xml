@@ -9,7 +9,7 @@
   <version>1</version>
 
   <properties>
-    <orcher.version>0.1.1</orcher.version>
+    <orcher.version>0.1.2</orcher.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>

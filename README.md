@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><sub>Your first crash-proof workflow in five minutes, in Python, TypeScript, Rust or Go.</sub></p>
+<p align="center"><sub>Your first crash-proof workflow in five minutes, in Python, TypeScript, Rust, Go or Java.</sub></p>
 
 <br />
 
@@ -45,6 +45,7 @@ approve its work, and survives a crash without calling the model again.
 | [`typescript/`](typescript) | The same in TypeScript |
 | [`rust/`](rust) | The same in Rust |
 | [`go/`](go) | The same in Go |
+| [`java/`](java) | The same in Java |
 | [`scripts/`](scripts) | The steps below as scripts, run by CI every week |
 
 <br />
@@ -52,7 +53,7 @@ approve its work, and survives a crash without calling the model again.
 ### <img height="16" src="https://octicons-col.vercel.app/checklist/38BDF0"> Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) with Compose v2
-- For the language you pick: Python 3.11 or later, Node.js 22 or later, stable Rust, or Go 1.27 or later
+- For the language you pick: Python 3.11 or later, Node.js 22 or later, stable Rust, Go 1.27 or later, or Java 21 or later with [Maven](https://maven.apache.org/install.html)
 
 <br />
 
@@ -254,6 +255,44 @@ var Order = orcher.Workflow("order",
 
 </details>
 
+<details>
+<summary><b>Java</b></summary>
+
+<br />
+
+```bash
+cd java
+mvn -q compile exec:java@worker
+```
+
+The workflow and its tasks, from [`Orders.java`](java/src/main/java/quickstart/Orders.java):
+
+```java
+// Tasks are where side effects go: call the payment API here.
+@Task
+static String charge(TaskContext ctx, String orderId) {
+    System.out.println("charged " + orderId);
+    return "charged " + orderId;
+}
+
+@Task
+static String ship(TaskContext ctx, String orderId) {
+    System.out.println("shipped " + orderId);
+    return "shipped " + orderId;
+}
+
+@Workflow
+static String order(WorkflowContext ctx, String orderId) {
+    String charged = ctx.executeTask(Orders::charge, orderId).await();
+    // A durable timer: the engine keeps it, so a worker restart doesn't reset it.
+    ctx.sleep(Duration.ofSeconds(10));
+    String shipped = ctx.executeTask(Orders::ship, orderId).await();
+    return charged + ", then " + shipped;
+}
+```
+
+</details>
+
 <br />
 
 ### <img height="16" src="https://octicons-col.vercel.app/play/38BDF0"> 3. Start a workflow
@@ -261,10 +300,11 @@ var Order = orcher.Workflow("order",
 In a second terminal, in the same directory, start an order and wait for it:
 
 ```bash
-python start.py                # Python
-npm run start-workflow         # TypeScript
-cargo run --bin start          # Rust
-go run ./start                 # Go
+python start.py                 # Python
+npm run start-workflow          # TypeScript
+cargo run --bin start           # Rust
+go run ./start                  # Go
+mvn -q compile exec:java@start  # Java
 ```
 
 The worker prints `charged order-…`, then `shipped order-…` ten seconds later,
@@ -293,13 +333,13 @@ result: charged order-3f9c1a7e, then shipped order-3f9c1a7e
 the second worker:
 
 ```bash
-scripts/kill-and-resume.sh python    # or typescript, rust, or go
+scripts/kill-and-resume.sh python    # or typescript, rust, go, or java
 ```
 
 It runs the examples from their directories, so install them first, as in
 step 2 (for Rust, `cargo build --bins`; for Go,
-`mkdir -p bin && go build -o bin/ ./...`; for Python, set `PYTHON` to your
-virtualenv's interpreter if it isn't active).
+`mkdir -p bin && go build -o bin/ ./...`; for Java, `mvn package`; for Python,
+set `PYTHON` to your virtualenv's interpreter if it isn't active).
 
 <br />
 
@@ -331,6 +371,7 @@ draft_reply (model) ──▶ wait for "approve", up to 24h ──▶ send_reply
 | TypeScript | [`agent-worker.ts`](typescript/src/agent-worker.ts) | [`agent-start.ts`](typescript/src/agent-start.ts) | [`agent-approve.ts`](typescript/src/agent-approve.ts) |
 | Rust | [`agent-worker.rs`](rust/src/bin/agent-worker.rs) | [`agent-start.rs`](rust/src/bin/agent-start.rs) | [`agent-approve.rs`](rust/src/bin/agent-approve.rs) |
 | Go | [`agent-worker`](go/agent-worker/main.go), [`agent.go`](go/agent/agent.go) | [`agent-start`](go/agent-start/main.go) | [`agent-approve`](go/agent-approve/main.go) |
+| Java | [`AgentWorker.java`](java/src/main/java/quickstart/AgentWorker.java), [`Agent.java`](java/src/main/java/quickstart/Agent.java) | [`StartAgent.java`](java/src/main/java/quickstart/StartAgent.java) | [`ApproveAgent.java`](java/src/main/java/quickstart/ApproveAgent.java) |
 
 The workflow, from [`agent_worker.py`](python/agent_worker.py):
 
@@ -354,19 +395,21 @@ TypeScript, `npm run build` again if you built before this example existed):
 1. Start the agent's worker, and leave it running:
 
    ```bash
-   python agent_worker.py              # Python
-   npm run agent-worker                # TypeScript
-   cargo run --bin agent-worker        # Rust
-   go run ./agent-worker               # Go
+   python agent_worker.py                 # Python
+   npm run agent-worker                   # TypeScript
+   cargo run --bin agent-worker           # Rust
+   go run ./agent-worker                  # Go
+   mvn -q compile exec:java@agent-worker  # Java
    ```
 
 2. In a second terminal, start an agent:
 
    ```bash
-   python agent_start.py               # Python
-   npm run agent-start                 # TypeScript
-   cargo run --bin agent-start         # Rust
-   go run ./agent-start                # Go
+   python agent_start.py                 # Python
+   npm run agent-start                   # TypeScript
+   cargo run --bin agent-start           # Rust
+   go run ./agent-start                  # Go
+   mvn -q compile exec:java@agent-start  # Java
    ```
 
    The worker prints `model rate-limited: …`, then, after the retry,
@@ -378,10 +421,11 @@ TypeScript, `npm run build` again if you built before this example existed):
 4. In a third terminal, approve, with the ticket id the starter printed:
 
    ```bash
-   python agent_approve.py ticket-…                # Python
-   npm run agent-approve -- ticket-…               # TypeScript
-   cargo run --bin agent-approve -- ticket-…       # Rust
-   go run ./agent-approve ticket-…                 # Go
+   python agent_approve.py ticket-…                             # Python
+   npm run agent-approve -- ticket-…                            # TypeScript
+   cargo run --bin agent-approve -- ticket-…                    # Rust
+   go run ./agent-approve ticket-…                              # Go
+   mvn -q compile exec:java@agent-approve -Dexec.args=ticket-…  # Java
    ```
 
 5. The new worker prints `email sent for ticket-…`, and the starter prints the
@@ -403,7 +447,7 @@ the same with `kill -9`, and fails unless the model was called exactly once,
 by the first worker, and the email sent exactly once, by the second:
 
 ```bash
-scripts/agent-kill-and-resume.sh python    # or typescript, rust, or go
+scripts/agent-kill-and-resume.sh python    # or typescript, rust, go, or java
 ```
 
 When you're done, `docker compose down -v` stops the engine and deletes its
@@ -421,6 +465,7 @@ Each SDK's README covers retries, events, child workflows, actors and testing:
 | TypeScript | [orcher-io/sdk-ts](https://github.com/orcher-io/sdk-ts) | [`@orcher/sdk` on npm](https://www.npmjs.com/package/@orcher/sdk) |
 | Rust | [orcher-io/sdk-rust](https://github.com/orcher-io/sdk-rust) | [`orcher-sdk` on crates.io](https://crates.io/crates/orcher-sdk) |
 | Go | [orcher-io/sdk-go](https://github.com/orcher-io/sdk-go) | [`sdk-go` on pkg.go.dev](https://pkg.go.dev/github.com/orcher-io/sdk-go) |
+| Java | [orcher-io/sdk-java](https://github.com/orcher-io/sdk-java) | [`io.orcher:orcher-sdk` on Maven Central](https://central.sonatype.com/artifact/io.orcher/orcher-sdk) |
 
 <br />
 

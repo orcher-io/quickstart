@@ -2,7 +2,7 @@
 # Run one language's example end to end: start the worker, start an order
 # workflow, and check its result.
 #
-#   scripts/run-example.sh python|typescript|rust|go
+#   scripts/run-example.sh python|typescript|rust|go|java
 #
 # Expects the engine to be up (docker compose up -d --wait) and the example's
 # dependencies installed (see its README section).

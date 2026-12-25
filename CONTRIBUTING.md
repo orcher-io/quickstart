@@ -7,12 +7,12 @@ issue first so the approach can be agreed before you write it.
 
 The first thing a new user runs. The same two examples, an order workflow and
 an AI agent that waits for approval, are written in Python, TypeScript,
-Rust and Go, and the README walks through them.
+Rust, Go and Java, and the README walks through them.
 
 So a change has to keep three things true:
 
-- **The four languages do the same thing.** A change to an example is made in
-  all four, and the README's snippets match the code.
+- **The five languages do the same thing.** A change to an example is made in
+  all five, and the README's snippets match the code.
 - **The examples stay small.** They show a workflow surviving a crash. Other
   features belong in each SDK's own documentation.
 - **The README's commands work as written.** CI runs them.
@@ -20,8 +20,8 @@ So a change has to keep three things true:
 ## Check a change
 
 You need Docker with Compose v2, and the toolchain for the language you are
-changing: Python 3.11 or later, Node.js 22 or later, stable Rust, or Go 1.27 or
-later.
+changing: Python 3.11 or later, Node.js 22 or later, stable Rust, Go 1.27 or
+later, or Java 21 or later with Maven.
 
 Start the engine, then install or build the example:
 
@@ -40,6 +40,9 @@ export PYTHON=$PWD/python/.venv/bin/python
 
 # Go
 (cd go && mkdir -p bin && go build -o bin/ ./...)
+
+# Java
+(cd java && mvn package)
 ```
 
 Then run the three checks CI runs, naming the language:
@@ -66,13 +69,14 @@ docker compose up -d --wait
 
 - The engine version is named once, in `docker-compose.yml` (`ORCHER_IMAGE`).
 - Each example names its SDK version range in its own manifest:
-  `python/requirements.txt`, `typescript/package.json`, `rust/Cargo.toml`.
+  `python/requirements.txt`, `typescript/package.json`, `rust/Cargo.toml`,
+  `go/go.mod`, `java/pom.xml`.
 - Lockfiles are not committed. Every CI run, and the weekly scheduled one,
   installs the newest SDK release in the range, which is what a new user gets.
 
 ## Pull requests
 
-Keep a pull request to one change. CI runs all three languages on every pull
+Keep a pull request to one change. CI runs all five languages on every pull
 request, including those from forks, and needs no secrets.
 
 Pull requests are squash-merged, so the title becomes the commit message on

@@ -5,6 +5,7 @@ typescript/node_modules/
 typescript/dist/
 rust/target/
 go/bin/
+java/target/
 
 # Lockfiles are deliberately not committed: the examples take the newest SDK
 # release in their pinned range, so the weekly CI run tests what a new user

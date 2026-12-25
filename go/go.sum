@@ -2,8 +2,8 @@ github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
-github.com/orcher-io/sdk-go v0.1.1 h1:ckkq6kSSeLWOmNBV25basWL8lg7j2B/9GXfyPZNd0kc=
-github.com/orcher-io/sdk-go v0.1.1/go.mod h1:cm8aodIXOLdnVckOeAjkcm08AFxvJuTox/uDpMfg1jY=
+github.com/orcher-io/sdk-go v0.1.2 h1:CAKAWDNpN35RcQ12BjXd/GvsFyHyzNmCDwBFtUlgHT0=
+github.com/orcher-io/sdk-go v0.1.2/go.mod h1:cm8aodIXOLdnVckOeAjkcm08AFxvJuTox/uDpMfg1jY=
 github.com/orcher-io/sdk-go-native/darwin_amd64 v0.28.1 h1:MgvTuZZLsEzA0ZQiXnl+yi4oBkiFCQWedHSgjqGV4OY=
 github.com/orcher-io/sdk-go-native/darwin_amd64 v0.28.1/go.mod h1:5mk2Q3lC8nlSBC7Pu3VpLR84ST1cm1Eg2Y801T1RepY=
 github.com/orcher-io/sdk-go-native/darwin_arm64 v0.28.1 h1:/ulNPNXWP5u2/XrntAOpgNDtTjI/qO0FKoyed5Oa/Nk=

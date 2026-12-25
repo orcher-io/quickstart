@@ -46,3 +46,11 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: fix(deps)
+
+  - package-ecosystem: maven
+    directory: /java
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix(deps)

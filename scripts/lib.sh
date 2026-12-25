@@ -47,8 +47,19 @@ case "$LANG_NAME" in
     AGENT_STARTER=(bin/agent-start)
     AGENT_APPROVER=(bin/agent-approve)
     ;;
+  java)
+    # Plain java, not mvn exec:java, so that no build runs with each program.
+    # mvn package puts the libraries in target/lib.
+    DIR="$ROOT/java"
+    RUN=("${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "target/classes:target/lib/*")
+    WORKER=("${RUN[@]}" quickstart.OrderWorker)
+    STARTER=("${RUN[@]}" quickstart.StartOrder)
+    AGENT_WORKER=("${RUN[@]}" quickstart.AgentWorker)
+    AGENT_STARTER=("${RUN[@]}" quickstart.StartAgent)
+    AGENT_APPROVER=("${RUN[@]}" quickstart.ApproveAgent)
+    ;;
   *)
-    echo "usage: $0 python|typescript|rust|go" >&2
+    echo "usage: $0 python|typescript|rust|go|java" >&2
     exit 2
     ;;
 esac

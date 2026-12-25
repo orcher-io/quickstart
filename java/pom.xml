@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ORCHER quickstart: an order workflow and an AI agent in Java -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.orcher.quickstart</groupId>
+  <artifactId>quickstart</artifactId>
+  <version>1</version>
+
+  <properties>
+    <orcher.version>0.1.0</orcher.version>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.orcher</groupId>
+      <artifactId>orcher-sdk</artifactId>
+      <version>${orcher.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+        <configuration>
+          <!-- Finds the @Workflow and @Task methods, so that workers register them. -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>io.orcher</groupId>
+              <artifactId>orcher-processor</artifactId>
+              <version>${orcher.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+
+      <!-- The programs: mvn compile exec:java@worker runs the first one. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.8.0</version>
+        <executions>
+          <execution>
+            <id>worker</id>
+            <configuration>
+              <mainClass>quickstart.OrderWorker</mainClass>
+            </configuration>
+          </execution>
+          <execution>
+            <id>start</id>
+            <configuration>
+              <mainClass>quickstart.StartOrder</mainClass>
+            </configuration>
+          </execution>
+          <execution>
+            <id>agent-worker</id>
+            <configuration>
+              <mainClass>quickstart.AgentWorker</mainClass>
+            </configuration>
+          </execution>
+          <execution>
+            <id>agent-start</id>
+            <configuration>
+              <mainClass>quickstart.StartAgent</mainClass>
+            </configuration>
+          </execution>
+          <execution>
+            <id>agent-approve</id>
+            <configuration>
+              <mainClass>quickstart.ApproveAgent</mainClass>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- mvn package puts the libraries in target/lib, so that plain java can run the programs. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

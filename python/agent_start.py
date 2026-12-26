@@ -4,6 +4,7 @@ import asyncio
 import os
 import sys
 import uuid
+from datetime import timedelta
 
 from orcher import Client, ClientConfig
 
@@ -22,7 +23,7 @@ async def main() -> None:
         )
         print(f"started workflow {ticket_id}", flush=True)
         print(f"approve its reply with: python agent_approve.py {ticket_id}", flush=True)
-        result = await handle.result(timeout=600)
+        result = await handle.result(timeout=timedelta(minutes=10))
         print(f"result: {result}", flush=True)
 
 

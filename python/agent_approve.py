@@ -16,7 +16,7 @@ async def main() -> None:
     reviewer = sys.argv[2] if len(sys.argv) > 2 else "reviewer"
 
     async with Client(ClientConfig(server_url=SERVER_URL)) as client:
-        handle = await client.get_workflow(ticket_id)
+        handle = client.get_workflow_handle(ticket_id)
         # The event's data is who approved; the workflow puts it in its result.
         await handle.send_event("approve", reviewer)
         print(f"approved {ticket_id} as {reviewer}", flush=True)

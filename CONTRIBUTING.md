@@ -73,6 +73,9 @@ docker compose up -d --wait
   `go/go.mod`, `java/pom.xml`.
 - Lockfiles are not committed. Every CI run, and the weekly scheduled one,
   installs the newest SDK release in the range, which is what a new user gets.
+- `install-check.yml` looks past these versions. Every day it checks that each
+  ORCHER release is on its registries, and after a release it installs the
+  newest engine and SDKs on Linux, macOS and Windows and runs them.
 
 ## Pull requests
 

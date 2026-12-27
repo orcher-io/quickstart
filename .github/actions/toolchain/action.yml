@@ -1,0 +1,37 @@
+name: Set up a language
+description: Installs the toolchain one language's example needs
+inputs:
+  language:
+    description: python, typescript, rust, go or java
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - if: inputs.language == 'python'
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+    # install.sh makes the environment there.
+    - if: inputs.language == 'python'
+      shell: bash
+      run: echo "PYTHON=$GITHUB_WORKSPACE/python/.venv/bin/python" >> "$GITHUB_ENV"
+    - if: inputs.language == 'typescript'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "22"
+    - if: inputs.language == 'rust'
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal --no-self-update
+        rustup default stable
+    - if: inputs.language == 'go'
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: go/go.mod
+        cache: false
+    - if: inputs.language == 'java'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: microsoft
+        java-version: "21"

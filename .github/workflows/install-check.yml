@@ -1,0 +1,174 @@
+name: Install check
+
+# Installs the newest ORCHER releases the way a new user would and runs them,
+# so that a release that can't be installed is noticed here first.
+#
+#   published  every release is on every registry it belongs on
+#   run        each SDK, at its newest version, runs the examples on the newest
+#              engine image, on x86-64 and Arm
+#   load       each SDK installs and its native core loads on macOS, Windows
+#              and Alpine, where GitHub can't run the engine's image
+#
+# ci.yml checks the versions this repository names; this checks the newest
+# ones, whatever the manifests say. The CLI's installers are checked by
+# install-check.yml in orcher-io/cli.
+#
+# No secrets. A scheduled run that fails is emailed by GitHub.
+
+on:
+  # Daily, for `published`. The other jobs run when something was released in
+  # the last two days, and on Mondays, as a dependency or a runner image can
+  # break an install without a release.
+  schedule:
+    - cron: "30 5 * * *"
+  push:
+    branches: [orcher/install-check-try]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      engine: ${{ steps.check.outputs.engine }}
+      python: ${{ steps.check.outputs.python }}
+      typescript: ${{ steps.check.outputs.typescript }}
+      rust: ${{ steps.check.outputs.rust }}
+      go: ${{ steps.check.outputs.go }}
+      java: ${{ steps.check.outputs.java }}
+      install: ${{ steps.due.outputs.install }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare every release with its registries
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/published.py
+      - name: Decide whether to install today
+        id: due
+        if: always()
+        env:
+          RECENT: ${{ steps.check.outputs.recent }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$RECENT" != false ] || [ "$(date -u +%u)" = 1 ]; then
+            echo "install=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  run:
+    name: run ${{ matrix.language }} (${{ matrix.os }})
+    needs: published
+    # Also when a registry is behind: the other SDKs still need checking.
+    if: "!cancelled() && needs.published.outputs.install == 'true'"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        language: [python, typescript, rust, go, java]
+    env:
+      ENGINE: ${{ needs.published.outputs.engine }}
+      VERSION: ${{ needs.published.outputs[matrix.language] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the newest engine
+        run: |
+          echo "ORCHER_IMAGE=ghcr.io/orcher-io/orcher:${ENGINE:?no engine image was found}" >> "$GITHUB_ENV"
+          export ORCHER_IMAGE="ghcr.io/orcher-io/orcher:$ENGINE"
+          docker compose up -d --wait
+      - uses: ./.github/actions/toolchain
+        with:
+          language: ${{ matrix.language }}
+      - name: Install the newest SDK
+        run: scripts/install.sh ${{ matrix.language }} "$VERSION"
+      - name: Run the example
+        run: scripts/run-example.sh ${{ matrix.language }}
+      - name: Kill the worker mid-run and check it resumes
+        run: scripts/kill-and-resume.sh ${{ matrix.language }}
+      - name: Engine logs
+        if: failure()
+        run: docker compose logs --no-color
+
+  # One job per system for all languages, as GitHub is often short of Macs.
+  load:
+    name: load (${{ matrix.os }})
+    needs: published
+    if: "!cancelled() && needs.published.outputs.install == 'true'"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple silicon, Intel and Windows. Python and TypeScript have no
+        # prebuilt core for Windows.
+        include:
+          - { os: macos-latest, languages: python typescript rust go java }
+          - { os: macos-15-intel, languages: python typescript rust go java }
+          - { os: windows-latest, languages: rust go java }
+    env:
+      VERSIONS: ${{ toJson(needs.published.outputs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/toolchain
+        with:
+          language: python
+      - uses: ./.github/actions/toolchain
+        with:
+          language: typescript
+      - uses: ./.github/actions/toolchain
+        with:
+          language: rust
+      - uses: ./.github/actions/toolchain
+        with:
+          language: go
+      - uses: ./.github/actions/toolchain
+        with:
+          language: java
+      - name: Install each newest SDK and check that its core loads
+        shell: bash
+        run: |
+          failed=""
+          for language in ${{ matrix.languages }}; do
+            version=$(jq -r --arg l "$language" '.[$l] // empty' <<<"$VERSIONS")
+            echo "::group::$language $version"
+            if scripts/install.sh "$language" "$version" && scripts/loads-core.sh "$language"; then ok=1; else ok=; fi
+            echo "::endgroup::"
+            if [ -n "$ok" ]; then
+              echo "ok      $language $version"
+            else
+              echo "::error::$language $version does not install or load on ${{ matrix.os }}"
+              failed=1
+            fi
+          done
+          [ -z "$failed" ]
+
+  # Alpine uses musl instead of glibc, so it gets other builds of the core.
+  alpine:
+    name: load ${{ matrix.language }} (alpine)
+    needs: published
+    if: "!cancelled() && needs.published.outputs.install == 'true'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: python, image: "python:3.13-alpine" }
+          - { language: typescript, image: "node:22-alpine" }
+    env:
+      VERSION: ${{ needs.published.outputs[matrix.language] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the newest SDK and check that its core loads
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e VERSION -e PYTHON=.venv/bin/python ${{ matrix.image }} sh -euc '
+            apk add --no-cache bash >/dev/null
+            scripts/install.sh ${{ matrix.language }} "$VERSION"
+            scripts/loads-core.sh ${{ matrix.language }}'

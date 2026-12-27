@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034 # set here, used by the scripts that source this file
-# Shared helpers for run-example.sh, kill-and-resume.sh and
-# agent-kill-and-resume.sh. Sourced, not run.
+# Shared helpers for run-example.sh, kill-and-resume.sh,
+# agent-kill-and-resume.sh and loads-core.sh. Sourced, not run.
 
 set -euo pipefail
 
@@ -51,7 +51,9 @@ case "$LANG_NAME" in
     # Plain java, not mvn exec:java, so that no build runs with each program.
     # mvn package puts the libraries in target/lib.
     DIR="$ROOT/java"
-    RUN=("${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "target/classes:target/lib/*")
+    SEP=":"
+    [ "${OS:-}" = Windows_NT ] && SEP=";"
+    RUN=("${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "target/classes${SEP}target/lib/*")
     WORKER=("${RUN[@]}" quickstart.OrderWorker)
     STARTER=("${RUN[@]}" quickstart.StartOrder)
     AGENT_WORKER=("${RUN[@]}" quickstart.AgentWorker)

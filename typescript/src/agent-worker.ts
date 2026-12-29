@@ -5,7 +5,7 @@ import {
   type TaskContext, type WorkflowContext,
 } from '@orcher/sdk';
 
-const SERVER_URL = process.env.ORCHER_URL ?? 'http://localhost:50051';
+const SERVER_URL = process.env.ORCHER_SERVER_URL ?? process.env.ORCHER_URL ?? 'http://localhost:50051';
 const TASK_QUEUE = 'quickstart-typescript-agent';
 
 // How many times this process has called the model. Each worker counts its

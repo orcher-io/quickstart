@@ -16,7 +16,7 @@ import (
 )
 
 func main() {
-	serverURL := cmp.Or(os.Getenv("ORCHER_URL"), "http://localhost:50051")
+	serverURL := cmp.Or(os.Getenv("ORCHER_SERVER_URL"), os.Getenv("ORCHER_URL"), "http://localhost:50051")
 	ticketID := "ticket-" + strings.ToLower(rand.Text()[:8])
 	if len(os.Args) > 1 {
 		ticketID = os.Args[1]

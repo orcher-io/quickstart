@@ -15,7 +15,7 @@
 #   ORCHER_LOG_LEVEL   engine log level      default info
 #
 # If you change ORCHER_GRPC_PORT, point the examples at it with
-# ORCHER_URL=http://localhost:<port>.
+# ORCHER_SERVER_URL=http://localhost:<port>.
 
 name: orcher-quickstart
 

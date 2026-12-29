@@ -6,7 +6,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export ORCHER_URL="${ORCHER_URL:-http://localhost:${ORCHER_GRPC_PORT:-50051}}"
+export ORCHER_SERVER_URL="${ORCHER_SERVER_URL:-${ORCHER_URL:-http://localhost:${ORCHER_GRPC_PORT:-50051}}}"
 
 LANG_NAME="${1:-}"
 case "$LANG_NAME" in

@@ -76,8 +76,10 @@ Authentication is off: this engine is for your machine only.
 >
 > ```bash
 > ORCHER_GRPC_PORT=50061 ORCHER_HTTP_PORT=8081 docker compose up -d --wait
-> export ORCHER_URL=http://localhost:50061
+> export ORCHER_SERVER_URL=http://localhost:50061
 > ```
+>
+> Every Orcher SDK and the CLI read `ORCHER_SERVER_URL`. The examples still read the old `ORCHER_URL` when it is the only one set, but that name is deprecated.
 
 <br />
 

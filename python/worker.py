@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from orcher import TaskContext, Worker, WorkflowContext, task, workflow
 
-SERVER_URL = os.environ.get("ORCHER_URL", "http://localhost:50051")
+SERVER_URL = os.environ.get("ORCHER_SERVER_URL") or os.environ.get("ORCHER_URL", "http://localhost:50051")
 TASK_QUEUE = "quickstart-python"
 
 

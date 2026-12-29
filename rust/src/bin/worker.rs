@@ -30,8 +30,9 @@ async fn order(ctx: WorkflowContext, order_id: String) -> Result<String> {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let server_url =
-        std::env::var("ORCHER_URL").unwrap_or_else(|_| "http://localhost:50051".to_string());
+    let server_url = std::env::var("ORCHER_SERVER_URL")
+        .or_else(|_| std::env::var("ORCHER_URL"))
+        .unwrap_or_else(|_| "http://localhost:50051".to_string());
 
     let worker = Worker::builder()
         .server_url(&server_url)

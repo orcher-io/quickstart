@@ -8,7 +8,7 @@
 # core was installed for this platform, loaded and ran. For machines that
 # can't run the engine's image, such as GitHub's macOS and Windows runners.
 
-export ORCHER_URL=http://127.0.0.1:9
+export ORCHER_SERVER_URL=http://127.0.0.1:9
 
 # shellcheck source=scripts/lib.sh
 source "$(dirname "$0")/lib.sh"

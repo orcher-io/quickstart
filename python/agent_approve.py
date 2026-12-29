@@ -6,7 +6,7 @@ import sys
 
 from orcher import Client, ClientConfig
 
-SERVER_URL = os.environ.get("ORCHER_URL", "http://localhost:50051")
+SERVER_URL = os.environ.get("ORCHER_SERVER_URL") or os.environ.get("ORCHER_URL", "http://localhost:50051")
 
 
 async def main() -> None:

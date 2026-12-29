@@ -36,7 +36,7 @@ no process has to stay up while it runs. A worker that dies mid-order is
 replaced by a new one, which picks the order up where it stopped: it ships
 the order without charging it again.
 
-Then, in step 5, an AI agent that calls a model, waits for a person to
+Then, in step 6, an AI agent that calls a model, waits for a person to
 approve its work, and survives a crash without calling the model again.
 
 | Directory | What's in it |
@@ -344,7 +344,145 @@ set `PYTHON` to your virtualenv's interpreter if it isn't active).
 
 <br />
 
-### <img height="16" src="https://octicons-col.vercel.app/sparkle-fill/38BDF0"> 5. An AI agent that waits for approval
+### <img height="16" src="https://octicons-col.vercel.app/alert/38BDF0"> 5. Make a task fail and watch it retry
+
+Networks break, and other companies' services are sometimes down. So a task that
+fails runs again. Make `ship` fail twice, and watch it. Stop the worker, and
+change the task to this:
+
+<details>
+<summary><b>Python</b></summary>
+
+<br />
+
+In [`worker.py`](python/worker.py):
+
+```python
+@task(name="ship")
+async def ship(ctx: TaskContext, order_id: str) -> str:
+    if ctx.attempt < 3:
+        print(f"attempt {ctx.attempt} to ship {order_id} failed", flush=True)
+        raise RuntimeError("the carrier doesn't answer")
+    print(f"shipped {order_id}", flush=True)
+    return f"shipped {order_id}"
+```
+
+</details>
+
+<details>
+<summary><b>TypeScript</b></summary>
+
+<br />
+
+In [`src/worker.ts`](typescript/src/worker.ts):
+
+```typescript
+@Task()
+async ship(ctx: TaskContext, orderId: string): Promise<string> {
+  if (ctx.attempt() < 3) {
+    console.log(`attempt ${ctx.attempt()} to ship ${orderId} failed`);
+    throw new Error("the carrier doesn't answer");
+  }
+  console.log(`shipped ${orderId}`);
+  return `shipped ${orderId}`;
+}
+```
+
+</details>
+
+<details>
+<summary><b>Rust</b></summary>
+
+<br />
+
+In [`src/bin/worker.rs`](rust/src/bin/worker.rs):
+
+```rust
+#[task]
+async fn ship(ctx: TaskContext, order_id: String) -> Result<String> {
+    if ctx.attempt() < 3 {
+        println!("attempt {} to ship {order_id} failed", ctx.attempt());
+        let error = orcher_sdk::error::TaskError::application("CarrierDown", "the carrier doesn't answer");
+        return Err(error.into());
+    }
+    println!("shipped {order_id}");
+    Ok(format!("shipped {order_id}"))
+}
+```
+
+</details>
+
+<details>
+<summary><b>Go</b></summary>
+
+<br />
+
+In [`order/order.go`](go/order/order.go):
+
+```go
+var Ship = orcher.Task("ship",
+	func(ctx orcher.TaskContext, orderID string) (string, error) {
+		if ctx.Attempt() < 3 {
+			fmt.Println("attempt", ctx.Attempt(), "to ship", orderID, "failed")
+			return "", errors.New("the carrier doesn't answer") // import "errors" at the top
+		}
+		fmt.Println("shipped", orderID)
+		return "shipped " + orderID, nil
+	})
+```
+
+</details>
+
+<details>
+<summary><b>Java</b></summary>
+
+<br />
+
+In [`src/main/java/quickstart/Orders.java`](java/src/main/java/quickstart/Orders.java):
+
+```java
+@Task
+static String ship(TaskContext ctx, String orderId) {
+    if (ctx.attempt() < 3) {
+        System.out.println("attempt " + ctx.attempt() + " to ship " + orderId + " failed");
+        throw new IllegalStateException("the carrier doesn't answer");
+    }
+    System.out.println("shipped " + orderId);
+    return "shipped " + orderId;
+}
+```
+
+</details>
+
+Start the worker again, as in step 2 (for TypeScript, run `npm run build`
+first), and start an order, as in step 3. The worker prints:
+
+```
+charged order-3f9c1a7e
+attempt 1 to ship order-3f9c1a7e failed
+attempt 2 to ship order-3f9c1a7e failed
+shipped order-3f9c1a7e
+```
+
+The second attempt comes about a second after the first, and the third about two
+seconds after that. The customer is charged once, because only `ship` runs
+again. The starter notices nothing, and prints the same result as before.
+
+**What if it never works?** Change the `3` to `10`, and try once more. A task gets
+three attempts, unless you set another number. After the third, the task fails,
+and with it the workflow. The starter ends with an error that says why:
+
+```
+task "ship" failed after 3 attempts: the carrier doesn't answer
+```
+
+The exact words differ a little from language to language. In your own workflow,
+you can catch this error and do something else, such as give the money back.
+Undo your change when you are done.
+
+<br />
+
+### <img height="16" src="https://octicons-col.vercel.app/sparkle-fill/38BDF0"> 6. An AI agent that waits for approval
 
 An agent calls a model, which is slow and costs money, and often has to wait
 before it acts: for a person to approve what it is about to do. A script that
@@ -458,15 +596,15 @@ data.
 
 ### <img height="16" src="https://octicons-col.vercel.app/arrow-right/38BDF0"> Next steps
 
-Each SDK's README covers retries, events, child workflows, actors and testing:
+The guide for your language covers retries, events, child workflows, actors and testing:
 
-| Language | SDK | Package |
-|----------|-----|---------|
-| Python | [orcher-io/sdk-py](https://github.com/orcher-io/sdk-py) | [`orcher-sdk` on PyPI](https://pypi.org/project/orcher-sdk/) |
-| TypeScript | [orcher-io/sdk-ts](https://github.com/orcher-io/sdk-ts) | [`@orcher/sdk` on npm](https://www.npmjs.com/package/@orcher/sdk) |
-| Rust | [orcher-io/sdk-rust](https://github.com/orcher-io/sdk-rust) | [`orcher-sdk` on crates.io](https://crates.io/crates/orcher-sdk) |
-| Go | [orcher-io/sdk-go](https://github.com/orcher-io/sdk-go) | [`sdk-go` on pkg.go.dev](https://pkg.go.dev/github.com/orcher-io/sdk-go) |
-| Java | [orcher-io/sdk-java](https://github.com/orcher-io/sdk-java) | [`io.orcher:orcher-sdk` on Maven Central](https://central.sonatype.com/artifact/io.orcher/orcher-sdk) |
+| Guide | SDK | Package |
+|-------|-----|---------|
+| [Python](https://docs.orcher.io/guides/sdk/python) | [orcher-io/sdk-py](https://github.com/orcher-io/sdk-py) | [`orcher-sdk` on PyPI](https://pypi.org/project/orcher-sdk/) |
+| [TypeScript](https://docs.orcher.io/guides/sdk/typescript) | [orcher-io/sdk-ts](https://github.com/orcher-io/sdk-ts) | [`@orcher/sdk` on npm](https://www.npmjs.com/package/@orcher/sdk) |
+| [Rust](https://docs.orcher.io/guides/sdk/rust) | [orcher-io/sdk-rust](https://github.com/orcher-io/sdk-rust) | [`orcher-sdk` on crates.io](https://crates.io/crates/orcher-sdk) |
+| [Go](https://docs.orcher.io/guides/sdk/go) | [orcher-io/sdk-go](https://github.com/orcher-io/sdk-go) | [`sdk-go` on pkg.go.dev](https://pkg.go.dev/github.com/orcher-io/sdk-go) |
+| [Java](https://docs.orcher.io/guides/sdk/java) | [orcher-io/sdk-java](https://github.com/orcher-io/sdk-java) | [`io.orcher:orcher-sdk` on Maven Central](https://central.sonatype.com/artifact/io.orcher/orcher-sdk) |
 
 <br />
 

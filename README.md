@@ -79,7 +79,7 @@ Authentication is off: this engine is for your machine only.
 > export ORCHER_SERVER_URL=http://localhost:50061
 > ```
 >
-> Every Orcher SDK and the CLI read `ORCHER_SERVER_URL`. The examples still read the old `ORCHER_URL` when it is the only one set, but that name is deprecated.
+> The programs in this repository and the CLI read `ORCHER_SERVER_URL`. The examples still read the old `ORCHER_URL` when it is the only one set, but that name is deprecated.
 
 <br />
 

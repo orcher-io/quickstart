@@ -2,7 +2,7 @@ module quickstart
 
 go 1.27
 
-require github.com/orcher-io/sdk-go v0.2.2
+require github.com/orcher-io/sdk-go v0.2.3
 
 require (
 	github.com/ebitengine/purego v0.11.3 // indirect

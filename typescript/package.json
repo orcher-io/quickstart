@@ -15,7 +15,7 @@
     "agent-approve": "node dist/agent-approve.js"
   },
   "dependencies": {
-    "@orcher/sdk": "^0.8.1"
+    "@orcher/sdk": "^0.8.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

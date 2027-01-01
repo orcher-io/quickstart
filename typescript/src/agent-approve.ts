@@ -1,7 +1,7 @@
 // The approver: send the `approve` event to a waiting agent workflow.
 import { Client } from '@orcher/sdk';
 
-const SERVER_URL = process.env.ORCHER_URL ?? 'http://localhost:50051';
+const SERVER_URL = process.env.ORCHER_SERVER_URL ?? process.env.ORCHER_URL ?? 'http://localhost:50051';
 
 async function main(): Promise<void> {
   const ticketId = process.argv[2];

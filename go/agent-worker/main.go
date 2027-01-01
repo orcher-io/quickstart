@@ -16,7 +16,7 @@ import (
 )
 
 func main() {
-	serverURL := cmp.Or(os.Getenv("ORCHER_URL"), "http://localhost:50051")
+	serverURL := cmp.Or(os.Getenv("ORCHER_SERVER_URL"), os.Getenv("ORCHER_URL"), "http://localhost:50051")
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
